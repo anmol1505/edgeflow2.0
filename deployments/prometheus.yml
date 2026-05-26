@@ -1,0 +1,13 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: "edgeflow"
+    metrics_path: "/metrics"
+    static_configs:
+      - targets:
+          - "edge1:9090"
+          - "edge2:9091"
+        labels:
+          cluster: "edgeflow-dev"

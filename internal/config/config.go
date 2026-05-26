@@ -344,8 +344,12 @@ func (c *Config) Validate() error {
 	}
 
 	// Validate load-balancer strategy.
+	// Accept both kebab-case (YAML convention) and snake_case (internal convention).
 	switch c.LoadBalancer.Strategy {
-	case "round_robin", "weighted", "random", "least_connections":
+	case "round_robin", "round-robin",
+		"weighted",
+		"random",
+		"least_connections", "least-connections":
 		// valid
 	default:
 		errs = append(errs, fmt.Errorf("load_balancer.strategy %q is not supported", c.LoadBalancer.Strategy))

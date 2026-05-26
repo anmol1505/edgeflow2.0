@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/anmolseth/edgeflow/internal/cache"
 	"github.com/anmolseth/edgeflow/internal/observability"
 )
 
@@ -23,9 +24,19 @@ type healthResponse struct {
 //
 // The middleware chain is applied in the following order (outermost first):
 //  1. Request logging (via [observability.RequestLogMiddleware])
-//  2. Response-time header injection
-//  3. Proxy handler (or built-in endpoint)
-func NewHandler(proxy *Proxy, logger *slog.Logger) http.Handler {
+//  2. Security middleware (IP filter, rate limit, validator — if provided)
+//  3. Cache middleware (if cache is provided)
+//  4. Response-time header injection
+//  5. Proxy handler (or built-in endpoint)
+//
+// If responseCache is nil, the cache layer is skipped. If securityMiddleware
+// is nil, the security layer is skipped.
+func NewHandler(
+	proxy *Proxy,
+	logger *slog.Logger,
+	responseCache cache.Cache,
+	securityMiddleware func(http.Handler) http.Handler,
+) http.Handler {
 	mux := http.NewServeMux()
 
 	// Built-in health endpoint.
@@ -34,8 +45,23 @@ func NewHandler(proxy *Proxy, logger *slog.Logger) http.Handler {
 	// All other requests are forwarded to the proxy.
 	mux.Handle("/", responseTimeMiddleware(proxy))
 
-	// Apply the middleware chain: outermost (first to execute) is listed first.
+	// Build the middleware chain from innermost to outermost.
 	var handler http.Handler = mux
+
+	// Cache middleware wraps the mux so cache hits bypass the proxy entirely.
+	if responseCache != nil {
+		logger.Info("cache middleware enabled")
+		handler = cache.Middleware(responseCache, logger)(handler)
+	}
+
+	// Security middleware wraps the cache layer so blocked requests never
+	// reach the cache or proxy.
+	if securityMiddleware != nil {
+		logger.Info("security middleware enabled")
+		handler = securityMiddleware(handler)
+	}
+
+	// Request logging is the outermost layer.
 	handler = observability.RequestLogMiddleware(logger)(handler)
 
 	return handler

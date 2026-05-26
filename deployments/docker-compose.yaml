@@ -1,0 +1,80 @@
+version: "3.9"
+
+services:
+  # ── Origin servers (mock backends) ──────────────────────────────────────────
+  origin1:
+    image: nginx:1.25-alpine
+    networks:
+      - edgeflow
+
+  origin2:
+    image: nginx:1.25-alpine
+    networks:
+      - edgeflow
+
+  # ── EdgeFlow edge nodes ─────────────────────────────────────────────────────
+  edge1:
+    build:
+      context: ..
+      dockerfile: deployments/Dockerfile
+    ports:
+      - "8080:8080"
+      - "9090:9090"
+    volumes:
+      - ../configs/edgeflow.yaml:/etc/edgeflow/edgeflow.yaml:ro
+    depends_on:
+      - origin1
+      - origin2
+    networks:
+      - edgeflow
+
+  edge2:
+    build:
+      context: ..
+      dockerfile: deployments/Dockerfile
+    ports:
+      - "8081:8080"
+      - "9091:9090"
+    volumes:
+      - ../configs/edgeflow.yaml:/etc/edgeflow/edgeflow.yaml:ro
+    depends_on:
+      - origin1
+      - origin2
+    networks:
+      - edgeflow
+
+  # ── Monitoring ──────────────────────────────────────────────────────────────
+  prometheus:
+    image: prom/prometheus:v2.51.0
+    ports:
+      - "9100:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      - edge1
+      - edge2
+    networks:
+      - edgeflow
+
+  grafana:
+    image: grafana/grafana:10.4.1
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: edgeflow
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+    volumes:
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    networks:
+      - edgeflow
+
+networks:
+  edgeflow:
+    driver: bridge
+
+volumes:
+  grafana-data:
