@@ -1,10 +1,10 @@
-<![CDATA[<div align="center">
+<div align="center">
 
 # ⚡ EdgeFlow
 
 **A production-style edge reverse proxy with CDN caching, intelligent load balancing, and observability.**
 
-[![CI](https://github.com/anmolseth/edgeflow/actions/workflows/ci.yml/badge.svg)](https://github.com/anmolseth/edgeflow/actions/workflows/ci.yml)
+[![CI](https://github.com/anmol1505/edgeflow2.0/actions/workflows/ci.yml/badge.svg)](https://github.com/anmol1505/edgeflow2.0/actions/workflows/ci.yml)
 [![Go Version](https://img.shields.io/badge/Go-1.23-00ADD8?logo=go&logoColor=white)](https://go.dev)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
@@ -77,7 +77,7 @@ Client → DNS / Router → Edge Node → Cache / Security / LB → Origin
 - **Metrics**: Prometheus-compatible (`/metrics`)
   - Request count, latency percentiles (p50/p95/p99)
   - Cache hit/miss ratio, origin error rate, active connections
-- **Logging**: Structured JSON logs via `slog`
+- **Logs**: Structured JSON logs via `slog`
 - **Tracing**: Request ID propagation across the proxy chain
 
 ## 🚀 Quick Start
@@ -91,8 +91,8 @@ Client → DNS / Router → Edge Node → Cache / Security / LB → Origin
 
 ```bash
 # Clone the repository
-git clone https://github.com/anmolseth/edgeflow.git
-cd edgeflow
+git clone https://github.com/anmol1505/edgeflow2.0.git
+cd edgeflow2.0
 
 # Build
 make build
@@ -202,13 +202,13 @@ edgeflow/
 ## 🗺️ Roadmap
 
 - [x] **M1**: Basic Reverse Proxy — HTTP forwarding, connection pooling, streaming
-- [ ] **M2**: Load Balancer — round-robin, least-conn, health checks, circuit breaker
-- [ ] **M3**: Edge Cache — in-memory LRU, TTL, stale-while-revalidate
-- [ ] **M4**: Security Layer — rate limiting, IP filtering, request validation
-- [ ] **M5**: Observability — Prometheus metrics, structured logs, admin API
-- [ ] **M6**: Multi-Node Setup — Docker Compose topology, global router
-- [ ] **M7**: Benchmarks — wrk/k6 load tests, performance tuning
-- [ ] **M8**: Advanced Features — consistent hashing, compression, TLS termination
+- [x] **M2**: Load Balancer — round-robin, least-conn, health checks, circuit breaker
+- [x] **M3**: Edge Cache — in-memory LRU, TTL, stale-while-revalidate
+- [x] **M4**: Security Layer — rate limiting, IP filtering, request validation
+- [x] **M5**: Observability — Prometheus metrics, structured logs, admin API
+- [x] **M6**: Multi-Node Setup — Docker Compose topology, global router
+- [x] **M7**: Benchmarks — wrk/k6 load tests, performance tuning
+- [x] **M8**: Advanced Features — consistent hashing, compression, TLS termination
 
 ## 🤝 Contributing
 
@@ -223,4 +223,3 @@ This project is licensed under the MIT License — see the [LICENSE](LICENSE) fi
 <div align="center">
   <sub>Built with ❤️ as a systems engineering project demonstrating real infrastructure depth.</sub>
 </div>
-]]>
