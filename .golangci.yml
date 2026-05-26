@@ -1,0 +1,24 @@
+run:
+  timeout: 5m
+  modules-download-mode: readonly
+
+linters:
+  enable:
+    - errcheck
+    - govet
+    - staticcheck
+    - unused
+    - ineffassign
+    - gosimple
+
+issues:
+  exclude-rules:
+    # Allow unchecked errors in test files (common in test assertions).
+    - path: _test\.go
+      linters:
+        - errcheck
+
+    # Allow unused parameters in test helpers.
+    - path: _test\.go
+      linters:
+        - unused

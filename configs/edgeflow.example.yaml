@@ -1,0 +1,85 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# EdgeFlow — Example Configuration
+# ──────────────────────────────────────────────────────────────────────────────
+#
+# Copy this file to edgeflow.yaml and edit to suit your environment.
+# All duration values use Go's time.Duration format (e.g. 30s, 5m, 1h).
+#
+
+# ─── Server ──────────────────────────────────────────────────────────────────
+# Main proxy listener configuration.
+server:
+  host: "0.0.0.0"       # Bind address (0.0.0.0 = all interfaces)
+  port: 8080             # Port for incoming proxy traffic
+  read_timeout: 30s      # Max duration for reading the entire request
+  write_timeout: 30s     # Max duration before timing out response writes
+  idle_timeout: 120s     # Max duration to keep idle keep-alive connections open
+
+# ─── Admin ───────────────────────────────────────────────────────────────────
+# Internal admin/metrics API. Bind to localhost in production.
+admin:
+  port: 9090             # Admin API port
+  enabled: true          # Set to false to disable the admin endpoint entirely
+
+# ─── Origins ─────────────────────────────────────────────────────────────────
+# Backend servers that EdgeFlow proxies traffic to.
+# Add multiple entries for load balancing across origins.
+origins:
+  - name: "default"              # Human-readable name for logging/metrics
+    url: "http://localhost:3000"  # Backend URL (scheme + host + optional port)
+    weight: 1                    # Relative weight for weighted load balancing
+    max_connections: 100         # Max concurrent connections to this origin
+
+# ─── Proxy ───────────────────────────────────────────────────────────────────
+# HTTP transport and header-rewriting settings.
+proxy:
+  transport:
+    max_idle_conns: 100              # Total max idle connections across all hosts
+    max_idle_conns_per_host: 10      # Max idle connections per upstream host
+    idle_conn_timeout: 90s           # How long idle connections stay in the pool
+    tls_handshake_timeout: 10s       # Max time for TLS handshake with origins
+    response_header_timeout: 30s     # Max time waiting for response headers
+  headers:
+    add_x_forwarded_for: true   # Append client IP to X-Forwarded-For header
+    add_x_real_ip: true         # Set X-Real-IP to the client's address
+    add_x_request_id: true      # Generate and inject a unique X-Request-ID
+
+# ─── Cache ───────────────────────────────────────────────────────────────────
+# In-memory response cache (disabled by default).
+cache:
+  enabled: false                   # Set to true to enable caching
+  max_entries: 10000               # Maximum number of cached responses
+  max_memory_mb: 256               # Memory cap for the cache (MiB)
+  default_ttl: 300s                # Default time-to-live for cached entries
+  stale_while_revalidate: 60s      # Serve stale content while refreshing in bg
+
+# ─── Security ────────────────────────────────────────────────────────────────
+# Rate limiting, IP filtering, and request size limits.
+security:
+  rate_limit:
+    enabled: false              # Set to true to enable rate limiting
+    requests_per_second: 100    # Sustained request rate (token bucket refill)
+    burst_size: 200             # Max burst above the sustained rate
+  ip_filter:
+    enabled: false              # Set to true to enable IP-based filtering
+    allowlist: []               # CIDRs/IPs to allow (empty = allow all)
+    blocklist: []               # CIDRs/IPs to block
+  max_request_body_size: 10485760  # 10 MB — max allowed request body size
+
+# ─── Load Balancer ───────────────────────────────────────────────────────────
+# Strategy for distributing traffic across origins.
+load_balancer:
+  strategy: "round-robin"  # Options: round-robin, least-connections, weighted
+  health_check:
+    enabled: true            # Periodically probe origins for health
+    interval: 10s            # Time between health check probes
+    timeout: 5s              # Max wait for a health check response
+    unhealthy_threshold: 3   # Consecutive failures before marking unhealthy
+    healthy_threshold: 2     # Consecutive successes before marking healthy
+    path: "/health"          # HTTP path to probe on each origin
+
+# ─── Logging ─────────────────────────────────────────────────────────────────
+# Structured logging configuration.
+logging:
+  level: "info"    # Log level: debug, info, warn, error
+  format: "json"   # Output format: json (structured) or text (human-readable)
